@@ -189,8 +189,10 @@ breaking change.
   main and merges it with a squash, which GitHub signs, while the
   repository variable `SONARR_AUTOMERGE` is `enabled`; any other value
   stops queueing from the next run. Renovate rebases an open update only
-  when it conflicts with main, and a PR that fails in the queue is marked
-  red until its next commit. A new major of
+  when it conflicts with main, except Sonarr's own update, which it also
+  rebases when it falls behind main, because the .NET SDK it needs may
+  arrive in another PR first, and a PR that fails in the queue is marked red
+  until its next commit. A new major of
   divbast/ci, and a raise of `go.mod`'s `go` line, wait for approval on the
   Dependency Dashboard first, and the stable watch's PR never merges
   itself. **A merge never publishes.** `build.yml`'s daily run is the
