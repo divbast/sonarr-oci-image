@@ -57,6 +57,7 @@
         "Sonarr/Sonarr"
       ],
       "ignoreUnstable": false,
+      "rebaseWhen": "behind-base-branch",
       "automerge": true
     },
     {
