@@ -335,6 +335,15 @@ breaking change.
   import nothing outside the standard library, since the build context
   leaves `.ci/` out, and divbast/ci's `probekit` would put ci code in the
   image
+- **Two Go modules.** The root module is the image's own code and
+  `cmd/divbast-ci-checkout`, and **never imports divbast/ci**, so Renovate,
+  whose clone has no `.ci`, can update it. `test/go.mod` is the module of
+  everything under `test/`, and replaces divbast/ci with `../.ci`; code
+  that imports divbast/ci goes there. `renovate.json` lists `test/go.mod`
+  in `ignorePaths` (the presets' list restated), and after each move of
+  ci's pin runs `go run ./cmd/divbast-ci-checkout` then `go -C test mod
+  tidy`. `cmd/divbast-ci-checkout/main.go` is ci's, byte for byte and so
+  under its BSD-2-Clause, which `just go-lint` checks
 - **`SONARR_VERSION` and `SONARR_COMMIT` stay adjacent, in that order.**
   `renovate.json`'s first regex manager moves both in one PR, from Sonarr's
   GitHub releases, pre-releases included, never its tags (Sonarr's
@@ -345,8 +354,8 @@ breaking change.
   second manager's: Renovate writes Sonarr's first stable v5 release
   there, offered only releases GitHub calls stable and of v5, and
   `TestNoV5StableYet` (`test/stable`) fails once it moves, and if the line
-  is lost or doubled. It lives in the Containerfile because the
-  recommended preset ignores every path under `test/`. Its floor, 0.0.0.0,
+  is lost or doubled. It lives in the Containerfile, beside
+  the pins. Its floor, 0.0.0.0,
   shares no major, minor and patch with the `5.0.0.N` develop builds,
   since Renovate offers a pre-release that shares all three with the
   current version. Both managers share the group `Sonarr`, with
@@ -453,8 +462,8 @@ step needs the user's go-ahead:
     this repository's root: `divbast-pin`, `divbast-verify-images`,
     `divbast-scan`, `divbast-testcount`, `divbast-published-revision`,
     `divbast-publish-decision`, `divbast-stall` and the rest;
-  - the acceptance `harness` and the `contract` suite, which `go.mod`
-    requires through `replace github.com/divbast/ci => ./.ci`;
+  - the acceptance `harness` and the `contract` suite, which
+    `test/go.mod` requires through `replace github.com/divbast/ci => ../.ci`;
   - `go/golangci.yml`, the one golangci-lint configuration, and
     `.github/actionlint.yaml`.
 
@@ -463,8 +472,8 @@ step needs the user's go-ahead:
   (`divbast-pin`) in each ci workflow that runs this repository's code,
   refuse workflows that call ci at more than one commit
 - **divbast/renovate-config** holds the presets `renovate.json` extends.
-  `renovate.json` adds Sonarr's two managers and their rules, and nothing
-  else
+  `renovate.json` adds Sonarr's two managers and their rules, and what the test
+  module needs, and nothing else
 - **divbast/infra** holds the org's settings, this repository's rulesets,
   the `divbast-renovate` App, the `renovate` environment and
   `SONARR_AUTOMERGE`
@@ -478,21 +487,21 @@ step needs the user's go-ahead:
 - `just build` — build the image locally, after `docker login dhi.io`. It
   does not verify the images it builds from; `just ci-tools &&
   .ci/bin/divbast-verify-images` does, with cosign from `mise.toml`
-- `just acceptance` — `go test ./test/acceptance/...` against the image
+- `just acceptance` — `go -C test test ./acceptance/...` against the image
   `just build` wrote, under `ENGINE` (docker unless it says podman),
   through `divbast-testcount`, which fails the run unless a test passed and
   none failed or skipped. `just IMAGE=… acceptance` tests another image.
-  `ENGINE=docker IMAGE=localhost/sonarr:dev mise exec -- go test
-  -run TestServes ./test/acceptance/` runs one test. A full run takes
+  `ENGINE=docker IMAGE=localhost/sonarr:dev mise exec -- go -C test
+  test -run TestServes ./acceptance/` runs one test. A full run takes
   about two minutes, `TestRefusesNoConfigMount` being the longest
 - `just test` — build, then the acceptance suite
 - `just lint` — pinact, zizmor, actionlint, ShellCheck and shfmt, the Go
   gates (the compiler, `go vet`, `go fix -diff`, `go mod tidy -diff`,
   `golangci-lint fmt --diff` and `golangci-lint run`), `go-test`, `reuse
   lint`, hadolint and `docker build --check`. `go-test` runs every Go test
-  under the race detector, `test/globaljson`, `test/runtimemajor` and
-  `test/stable` among them; the acceptance suite skips there, since
-  `IMAGE` is unset
+  of both modules under the race detector, `test/globaljson`,
+  `test/runtimemajor` and `test/stable` among them; the acceptance suite
+  skips there, since `IMAGE` is unset
 - `just archive`, `just scan` — write the image as an OCI archive, then run
   `divbast-scan` over it and the published `:latest`. Needs network access
   to ghcr.io
