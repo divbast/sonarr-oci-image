@@ -20,8 +20,7 @@ import (
 const none = "0.0.0.0"
 
 // watch finds the Containerfile's line Renovate writes Sonarr's first
-// stable v5 release to. It lives in the Containerfile, beside the pins,
-// because Renovate's recommended preset ignores every path under test/.
+// stable v5 release to. It lives in the Containerfile, beside the pins.
 var watch = regexp.MustCompile(`(?m)^# SONARR_STABLE_V5=(\S*)$`)
 
 // TestNoV5StableYet fails once Renovate has written a stable v5 release
