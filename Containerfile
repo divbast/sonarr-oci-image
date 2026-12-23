@@ -25,7 +25,7 @@ ARG SONARR_COMMIT=f8e9c8e6c363f4d8a225332f772afcff858f1109
 ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:e6e78047cc75887e73e2bf5f46be890244da32f93fff9c5f6bb2afe459f49fd0
 
 # The same image as the frontend's, which ships git and CA certificates.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:c8fd0677f6002286fb4c14e5dada0d9b98b87ccd0dba2791f8f05f4c1f3fa183 AS fetch
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:9032aa1d4b7caaa66d1f5052c2cda64ab16b4cf8d93dd85a21819da13670c0e9 AS fetch
 ARG SONARR_VERSION
 ARG SONARR_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
@@ -65,7 +65,7 @@ RUN set -eux; \
 # yarn.lock through upstream has one way fewer to act. NODE_ENV stays unset
 # for the install, where production would skip the devDependencies Vite is
 # among; vite build sets it for the build.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:c8fd0677f6002286fb4c14e5dada0d9b98b87ccd0dba2791f8f05f4c1f3fa183 AS frontend
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:9032aa1d4b7caaa66d1f5052c2cda64ab16b4cf8d93dd85a21819da13670c0e9 AS frontend
 WORKDIR /src
 COPY --from=fetch /src ./
 RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
@@ -236,7 +236,7 @@ RUN check-elf /out/ffprobe
 # sources, patches and CPEs; this adds only where the binary sits in this
 # image, and fails the build if a component names nothing the scan can
 # match it by.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:c8fd0677f6002286fb4c14e5dada0d9b98b87ccd0dba2791f8f05f4c1f3fa183 AS sbom
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:9032aa1d4b7caaa66d1f5052c2cda64ab16b4cf8d93dd85a21819da13670c0e9 AS sbom
 COPY --from=ffprobe /records/sbom.cdx.json /tmp/sbom/ffprobe.cdx.json
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN install -d /out \
