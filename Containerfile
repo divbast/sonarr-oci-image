@@ -9,8 +9,8 @@
 # assemblies carry it, and the probe compares it with the version Sonarr
 # reports. The fetch stage checks out the commit and asserts the release's
 # tag still names it.
-ARG SONARR_VERSION=5.0.0.3190
-ARG SONARR_COMMIT=f8e9c8e6c363f4d8a225332f772afcff858f1109
+ARG SONARR_VERSION=5.0.0.3250
+ARG SONARR_COMMIT=0d6c347c6b8d42f114365a760ea84976a4cdd187
 # The watch for Sonarr's first stable v5 release, which no build reads:
 # Renovate writes it on the line below once GitHub has a v5 release that is
 # not a pre-release, and test/stable's TestNoV5StableYet then fails, so the
