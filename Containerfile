@@ -25,7 +25,7 @@ ARG SONARR_COMMIT=0d6c347c6b8d42f114365a760ea84976a4cdd187
 ARG RUNTIME_IMAGE=dhi.io/aspnetcore:10.0.16-debian13@sha256:decc49ee3dcc3bbb44bd6f65fd4d62da05d61aeefe9f20428d7470bd535a73c8
 
 # The same image as the frontend's, which ships git and CA certificates.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:65732f5d5eb730ef439b93062e1bcde31b34ac11a2b1e70716573dfdcc971b95 AS fetch
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:fbc0bce3d04ff9ae11a31c19359d919344a10264ddf2f249c705f51b6398a806 AS fetch
 ARG SONARR_VERSION
 ARG SONARR_COMMIT
 # git checks a fetch by commit against its hash. The tag is asked for
@@ -65,7 +65,7 @@ RUN set -eux; \
 # yarn.lock through upstream has one way fewer to act. NODE_ENV stays unset
 # for the install, where production would skip the devDependencies Vite is
 # among; vite build sets it for the build.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:65732f5d5eb730ef439b93062e1bcde31b34ac11a2b1e70716573dfdcc971b95 AS frontend
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:fbc0bce3d04ff9ae11a31c19359d919344a10264ddf2f249c705f51b6398a806 AS frontend
 WORKDIR /src
 COPY --from=fetch /src ./
 RUN yarn install --frozen-lockfile --ignore-scripts --network-timeout 120000 \
@@ -199,7 +199,7 @@ FROM ${RUNTIME_IMAGE} AS runtime
 # read-only relocation table, and needing no library the runtime image does
 # not ship, read from that image's own tree. The Go -dev image has readelf.
 # The binary the final image copies is the one this stage checked.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:6d6c36cd73b3d39f751174fc4bb75884085d6c69ab8d2f07be4ec571baa4c3eb AS ffprobe-check
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:029af77882b878790548124838c9d1c039fd497263a2798f7cf3edfd772e2db3 AS ffprobe-check
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 COPY --from=runtime /usr/lib /runtime/usr/lib
 RUN install -d /usr/local/bin && cat >/usr/local/bin/check-elf <<'EOF' && chmod 0755 /usr/local/bin/check-elf
@@ -236,7 +236,7 @@ RUN check-elf /out/ffprobe
 # sources, patches and CPEs; this adds only where the binary sits in this
 # image, and fails the build if a component names nothing the scan can
 # match it by.
-FROM dhi.io/node:26.15.1-debian13-dev@sha256:65732f5d5eb730ef439b93062e1bcde31b34ac11a2b1e70716573dfdcc971b95 AS sbom
+FROM dhi.io/node:26.15.1-debian13-dev@sha256:fbc0bce3d04ff9ae11a31c19359d919344a10264ddf2f249c705f51b6398a806 AS sbom
 COPY --from=ffprobe /records/sbom.cdx.json /tmp/sbom/ffprobe.cdx.json
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 RUN install -d /out \
@@ -260,7 +260,7 @@ process.stdout.write(JSON.stringify({ bomFormat: "CycloneDX", specVersion: "1.6"
 EOF
 
 # The image's health probe, static and on the standard library alone.
-FROM dhi.io/golang:1.27.5-debian13-dev@sha256:6d6c36cd73b3d39f751174fc4bb75884085d6c69ab8d2f07be4ec571baa4c3eb AS probe
+FROM dhi.io/golang:1.27.5-debian13-dev@sha256:029af77882b878790548124838c9d1c039fd497263a2798f7cf3edfd772e2db3 AS probe
 ARG SONARR_VERSION
 WORKDIR /src
 # The root module needs nothing from divbast/ci: the acceptance suite,
